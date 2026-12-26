@@ -7,7 +7,14 @@ set(CMAKE_CXX_FLAGS "-std=c++17")
 # Compile flags for SIMD instructions
 if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
   # For x86_64 architecture, SIMD instruction set is fixed below versions,
-  add_compile_options(-msse -msse2 -msse3 -msse4 -msse4.1 -msse4.2)
+  # The SSE flags are x86-only. Apple clang rejects them outright on arm64 with
+  #   error: unsupported option '-msse' for target 'arm64-apple-darwin...'
+  # so they are applied only where they mean something. On AArch64 the equivalent SIMD is Advanced
+  # SIMD, part of the base architecture, which needs no flag: Eigen and the PCL headers this builds
+  # against detect and use it on their own.
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i[3-6]86)$")
+    add_compile_options(-msse -msse2 -msse3 -msse4 -msse4.1 -msse4.2)
+  endif()
 else()
   # For other architecture, like arm64, compile flags are generally prepared by compiler
   # march=native is disabled as default for specific depending pcl libraries

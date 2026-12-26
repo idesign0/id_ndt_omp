@@ -44,7 +44,16 @@
 #include <Eigen/Dense>
 
 #include <pcl/common/common.h>
-#include <pcl/filters/boost.h>
+// pcl/filters/boost.h and pcl/registration/boost.h were convenience headers that pulled in a set of
+// Boost headers, and PCL removed them in 1.11. PCL here is 1.15, so they do not exist. What this file
+// actually used from them is included directly below; nothing else in PCL relies on them being
+// pulled in transitively any more.
+#include <boost/shared_ptr.hpp>
+#include <boost/make_shared.hpp>
+#include <boost/mpl/size.hpp>
+#include <boost/random/mersenne_twister.hpp>
+#include <boost/random/normal_distribution.hpp>
+#include <boost/random/variate_generator.hpp>
 
 #include <cmath>
 #include <limits>
